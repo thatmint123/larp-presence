@@ -47,6 +47,12 @@ struct Config {
     std::string asset_cutscene = "cutscene";
     std::string asset_switching = "switching";
 
+    // Buttons under the presence (Discord allows two, URLs must be http/https).
+    std::string button_label = "GitHub";
+    std::string button_url = "https://github.com/thatmint123/larp-presence";
+    std::string button2_label;
+    std::string button2_url;
+
     std::string character_unknown = "Leonida";
 };
 

@@ -55,6 +55,13 @@ const char* kDefault =
     "chapter_max       = 8        ; how many chapters the game has, for the probe above\r\n"
     "chapter_always    = 0        ; 1 shows Chapter 1 even before the game sets a chapter flag\r\n"
     "\r\n"
+    "; Buttons under the presence.  Two at most; the URL must start with http:// or https://.\r\n"
+    "; Leave button_url empty for no button.\r\n"
+    "button_label  = GitHub\r\n"
+    "button_url    = https://github.com/thatmint123/larp-presence\r\n"
+    "button2_label =\r\n"
+    "button2_url   =\r\n"
+    "\r\n"
     "character_unknown = Leonida   ; shown when the player is not Jason or Lucia\r\n"
     "\r\n"
     "; Images are optional.  Every name below is an asset key of your Discord\r\n"
@@ -135,6 +142,10 @@ void config_load(Config& cfg) {
         else if (key == "detect_mission_hud") cfg.detect_mission_hud = yes(val, cfg.detect_mission_hud);
         else if (key == "chapter_max") cfg.chapter_max = number(val, cfg.chapter_max);
         else if (key == "chapter_always") cfg.chapter_always = yes(val, cfg.chapter_always);
+        else if (key == "button_label") cfg.button_label = val;
+        else if (key == "button_url") cfg.button_url = val;
+        else if (key == "button2_label") cfg.button2_label = val;
+        else if (key == "button2_url") cfg.button2_url = val;
         else if (key == "character_unknown") cfg.character_unknown = val;
         else if (key == "use_assets") cfg.use_assets = yes(val, cfg.use_assets);
         else if (key == "asset_jason") cfg.asset_jason = val;

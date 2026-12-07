@@ -204,6 +204,14 @@ bool presence_build(const Config& cfg, const Snapshot& s, int64_t now_unix, Pres
         out.small_text = act_text(act);
     }
 
+    if (cfg.use_assets) {
+        // Buttons are what a click can reach; the images themselves are not links.
+        out.button_label = cfg.button_label;
+        out.button_url = cfg.button_url;
+        out.button2_label = cfg.button2_label;
+        out.button2_url = cfg.button2_url;
+    }
+
     // The timer restarts whenever what is shown changes, so it reads as
     // "time in this activity".
     out.key = out.details + "|" + out.state + "|" + (cfg.use_assets ? out.large_image : "");
@@ -243,6 +251,18 @@ std::string presence_json(const Presence& p) {
         asset("small_image", p.small_image);
         asset("small_text", p.small_text);
         j += "}";
+    }
+    if (!p.button_url.empty()) {
+        if (!first) j += ",";
+        first = false;
+        j += "\"buttons\":[";
+        j += "{\"label\":\"" + json_escape(p.button_label.empty() ? "Link" : p.button_label) +
+             "\",\"url\":\"" + json_escape(p.button_url) + "\"}";
+        if (!p.button2_url.empty()) {
+            j += ",{\"label\":\"" + json_escape(p.button2_label.empty() ? "Link" : p.button2_label) +
+                 "\",\"url\":\"" + json_escape(p.button2_url) + "\"}";
+        }
+        j += "]";
     }
     j += "}";
     return j;

@@ -145,6 +145,10 @@ Everything below is only for putting the presence under **your** name and **your
 | `Little Cuba, West Vice Dale County` | the game's named areas and zone polygons, matched to your coordinates |
 | `In the menus` | no player character (main menu, loading) |
 
+Discord only makes **buttons** clickable: the character picture and the activity icon are
+images, with no link behind them. One button is on by default and opens this repository; set
+`button_url =` empty in `presence.ini` to remove it, or point it somewhere else.
+
 Chapter detection is the one heuristic that depends on the game setting those flow flags; if it
 never sees one it simply leaves the chapter out (set `chapter_always = 1` to force `Chapter 1`).
 Everything else is read from a command whose name, handler and signature were verified against
@@ -165,6 +169,8 @@ Every key is optional; the file explains each one. The useful ones:
 | `detect_fishing` | `1` | fishing rod counts as fishing |
 | `detect_mission_hud` | `1` | mission HUD counts as a mission |
 | `use_assets` | `1` | send the image keys; `0` sends text only |
+| `button_label` / `button_url` | `GitHub` → this repository | a clickable button under the presence (http/https) |
+| `button2_label` / `button2_url` | *(empty)* | an optional second button, e.g. the issues page |
 | `chapter_max` | `8` | how many chapters to probe |
 | `allow_direct_calls` | `0` | read the game without the script-thread hook; only if the hook cannot work on your setup |
 

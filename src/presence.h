@@ -17,6 +17,11 @@ struct Presence {
     std::string large_text;
     std::string small_image;
     std::string small_text;
+    // Up to two clickable buttons (Discord allows two); empty url = no button.
+    std::string button_label;
+    std::string button_url;
+    std::string button2_label;
+    std::string button2_url;
     int64_t start_unix = 0;   // when this activity started
     std::string key;          // everything that shows, for change detection
 };

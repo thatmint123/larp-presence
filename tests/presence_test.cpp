@@ -83,6 +83,22 @@ int main() {
     expect("details", p.details, "Jason");
     expect_not("details", p.details, "Chapter");
 
+    printf("buttons:\n");
+    {
+        vp::Config with_buttons = cfg;  // defaults: a GitHub button
+        vp::presence_build(with_buttons, base(), 1700000000, p);
+        const std::string json = vp::presence_json(p);
+        expect("json", json, "\"buttons\"");
+        expect("json", json, "github.com/thatmint123/larp-presence");
+        expect_not("json", json, "\"buttons\":[]");
+    }
+    {
+        vp::Config no_buttons = cfg;
+        no_buttons.button_url.clear();
+        vp::presence_build(no_buttons, base(), 1700000000, p);
+        expect_not("json", vp::presence_json(p), "\"buttons\"");
+    }
+
     printf("fiction: chapter 99\n");
     vp::Snapshot e = base();
     e.chapter = 99;
