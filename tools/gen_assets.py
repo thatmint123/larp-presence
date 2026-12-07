@@ -112,11 +112,15 @@ def main():
         d.ellipse([244, 244, 268, 268], fill=(255, 120, 150, 255))
 
     def fishing(d, img):
-        d.arc([120, 70, 392, 342], 0, 180, fill=W, width=16)
-        d.line([(256, 70), (256, 190)], fill=W, width=14)
-        d.arc([210, 178, 302, 270], 0, 180, fill=W, width=16)
-        d.ellipse([236, 372, 276, 412], fill=W)
-        d.arc([150, 300, 220, 420], 250, 350, fill=W, width=12)
+        # A fish, plainly: body, tail, fins, eye, gill.  Reads at 20 px.
+        DARK = (22, 18, 34, 255)
+        d.ellipse([96, 188, 372, 344], fill=W)                     # body
+        d.polygon([(356, 266), (452, 186), (452, 346)], fill=W)     # tail
+        d.polygon([(196, 206), (244, 146), (300, 200)], fill=W)     # dorsal fin
+        d.polygon([(214, 330), (258, 382), (304, 330)], fill=W)     # belly fin
+        d.ellipse([150, 236, 184, 270], fill=DARK)                  # eye
+        d.arc([180, 218, 236, 314], 300, 60, fill=DARK, width=9)    # gill
+        d.line([(104, 258), (104, 276)], fill=DARK, width=7)        # mouth
 
     def driving(d, img):
         d.rounded_rectangle([80, 220, 432, 320], radius=34, fill=W)
