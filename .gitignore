@@ -1,0 +1,17 @@
+# build outputs and local logs
+build/
+dist/
+*.log
+
+# binaries (the release zip carries the DLL)
+*.dll
+*.exe
+*.pdb
+*.obj
+
+# editor and OS noise
+.vs/
+.vscode/
+*.swp
+Thumbs.db
+desktop.ini
