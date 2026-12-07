@@ -1,4 +1,4 @@
-// vi-presence - Discord rich presence for the game, loaded as a mod by larp.
+// larp-presence - Discord rich presence for the game, loaded as a mod by larp.
 // GPL-3.0-or-later.  See NOTICE.md for the credits this mod carries.
 #pragma once
 
@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <string>
 
-namespace vp {
+namespace lp {
 
 // Where the mod keeps its log, config and state: the folder the DLL sits in.
 void set_home(const std::wstring& dir);

@@ -1,10 +1,10 @@
-﻿// vi-presence - Discord rich presence for the game, loaded as a mod by larp.
+﻿// larp-presence - Discord rich presence for the game, loaded as a mod by larp.
 // GPL-3.0-or-later.  See NOTICE.md for the credits this mod carries.
 #pragma once
 
 #include <string>
 
-namespace vp {
+namespace lp {
 
 // Minimal Discord IPC client: the local pipe, the handshake and SET_ACTIVITY.
 // No Discord SDK, no external files.

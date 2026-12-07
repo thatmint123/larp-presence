@@ -1,4 +1,4 @@
-# Builds vi-presence.dll with MinGW-w64 (any g++ on PATH, or pass -Gxx).
+# Builds larp-presence.dll with MinGW-w64 (any g++ on PATH, or pass -Gxx).
 #   .\tools\build.ps1 [-Gxx <path to g++.exe>] [-Out <folder>]
 param(
     [string]$Gxx = "",
@@ -23,7 +23,7 @@ $Gxx = (Resolve-Path $Gxx).Path
 New-Item -ItemType Directory -Force $Out | Out-Null
 
 $src = Get-ChildItem (Join-Path $root "src") -Filter *.cpp | ForEach-Object { $_.FullName }
-$out = Join-Path $Out "vi-presence.dll"
+$out = Join-Path $Out "larp-presence.dll"
 $args = @(
     "-shared", "-O2", "-std=c++20", "-Wall", "-Wextra", "-Wno-unused-parameter",
     "-D_WIN32_WINNT=0x0A00", "-DWIN32_LEAN_AND_MEAN",

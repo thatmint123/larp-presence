@@ -59,14 +59,14 @@ Run "presence_test.exe"
 Run "hook_test.exe"
 
 Write-Host "`n== discord_test.exe (mock client) ==" -ForegroundColor Cyan
-$env:VI_PRESENCE_PIPE = "vi-presence-test"
+$env:PRESENCE_PIPE = "larp-presence-test"
 $mock = Start-Process -FilePath (Join-Path $build "mock_discord.exe") `
-    -ArgumentList (Join-Path $build "mock_out.txt"), "4", "vi-presence-test" -PassThru -NoNewWindow
+    -ArgumentList (Join-Path $build "mock_out.txt"), "4", "larp-presence-test" -PassThru -NoNewWindow
 Start-Sleep -Milliseconds 400
 & (Join-Path $build "discord_test.exe")
 if ($LASTEXITCODE -ne 0) { Write-Host "FAILED: discord_test.exe" -ForegroundColor Red; $script:failed++ }
 $mock.WaitForExit(8000) | Out-Null
-Remove-Item Env:\VI_PRESENCE_PIPE
+Remove-Item Env:\PRESENCE_PIPE
 $mockLog = Get-Content (Join-Path $build "mock_out.txt") -Raw
 if ($mockLog -notmatch "frames=4") { Write-Host "FAILED: the mock client did not see 4 frames" -ForegroundColor Red; $script:failed++ }
 
@@ -77,7 +77,7 @@ if ($GameExe -and (Test-Path $GameExe)) {
 }
 
 & (Join-Path $root "tools\build.ps1") -Gxx $Gxx | Out-Null
-Run "load_test.exe" @((Join-Path $root "dist\vi-presence.dll"))
+Run "load_test.exe" @((Join-Path $root "dist\larp-presence.dll"))
 
 Write-Host ""
 if ($failed -eq 0) { Write-Host "all checks passed" -ForegroundColor Green; exit 0 }

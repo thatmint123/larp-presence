@@ -7,9 +7,9 @@
 #include <string>
 
 int main(int argc, char** argv) {
-    vp::set_home(L".");
-    vp::log_open(true);
-    vp::Discord d;
+    lp::set_home(L".");
+    lp::log_open(true);
+    lp::Discord d;
     if (!d.connect("123456789012345678")) {
         printf("discord_test: could not connect to the mock client\n");
         return 1;

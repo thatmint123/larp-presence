@@ -104,7 +104,7 @@ that place (or a place that sits on top of it), and points in the open sea answe
   all appear. The reads are made through commands whose names, handlers and signatures are
   verified above, on the script thread, inside the same process — the same way worldsmith reads
   the game — but the exact values (in particular whether the chapter flow flags are set) should
-  be confirmed once in game; `debug = 1` in `presence.ini` writes the sampled state to
-  `vi-presence.log`.
+  be confirmed once in game; `debug = 1` in `larp-presence.ini` writes the sampled state to
+  `larp-presence.log`.
 * **A game update.** If the build changes, `game_locate` fails on the GUID (fix: add the new
   GUID/SizeOfImage, or rely on `game-dir.txt`), and the natives table may move.

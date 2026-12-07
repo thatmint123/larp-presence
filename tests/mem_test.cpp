@@ -31,7 +31,7 @@ static size_t image_size(const char* exe) {
 }
 
 int main(int argc, char** argv) {
-    vp::log_open(false);
+    lp::log_open(false);
     const size_t base = private_bytes();
 
     // The command table the mod builds in the process (the game image itself is
@@ -41,12 +41,12 @@ int main(int argc, char** argv) {
         MultiByteToWideChar(CP_ACP, 0, argv[1], -1, exe, MAX_PATH);
         HMODULE image = LoadLibraryExW(exe, nullptr, LOAD_LIBRARY_AS_IMAGE_RESOURCE);
         if (image) {
-            vp::GameImage g;
+            lp::GameImage g;
             std::string why;
-            if (vp::game_locate(g, why)) {
+            if (lp::game_locate(g, why)) {
                 const size_t before_scan = private_bytes();
                 size_t count = 0;
-                vp::natives_scan(g, count);
+                lp::natives_scan(g, count);
                 const size_t after_scan = private_bytes();
                 printf("command table: %zu entries, %zu KB of heap\n", count, (after_scan - before_scan) / 1024);
             }
@@ -70,6 +70,6 @@ int main(int argc, char** argv) {
 
     const size_t after = private_bytes();
     printf("mod heap in this test process: %zu KB\n", (after - base) / 1024);
-    printf("dll image size: %zu KB\n", image_size(argc > 2 ? argv[2] : "dist/vi-presence.dll") / 1024);
+    printf("dll image size: %zu KB\n", image_size(argc > 2 ? argv[2] : "dist/larp-presence.dll") / 1024);
     return 0;
 }

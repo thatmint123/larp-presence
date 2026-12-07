@@ -49,16 +49,16 @@ int main(int argc, char** argv) {
     wchar_t exe[MAX_PATH];
     MultiByteToWideChar(CP_ACP, 0, argv[1], -1, exe, MAX_PATH);
 
-    vp::log_open(false);
+    lp::log_open(false);
     HMODULE image = LoadLibraryExW(exe, nullptr, LOAD_LIBRARY_AS_IMAGE_RESOURCE);
     if (!image) {
         printf("could not map the exe (error %lu)\n", GetLastError());
         return 2;
     }
 
-    vp::GameImage g;
+    lp::GameImage g;
     std::string why;
-    if (!vp::game_locate(g, why)) {
+    if (!lp::game_locate(g, why)) {
         printf("game_locate failed: %s\n", why.c_str());
         return 1;
     }
@@ -66,7 +66,7 @@ int main(int argc, char** argv) {
            g.size_of_image, g.text_rva, g.text_size);
 
     size_t count = 0;
-    if (!vp::natives_scan(g, count)) {
+    if (!lp::natives_scan(g, count)) {
         printf("natives_scan found nothing\n");
         return 1;
     }
@@ -75,19 +75,19 @@ int main(int argc, char** argv) {
     if (argc > 3 && std::string(argv[2]) == "--dump") {
         FILE* f = fopen(argv[3], "wb");
         if (!f) return 2;
-        for (const auto& kv : vp::natives_all()) {
+        for (const auto& kv : lp::natives_all()) {
             fprintf(f, "%016llx %08llx\n", (unsigned long long)kv.first,
                     (unsigned long long)(kv.second - g.base));
         }
         fclose(f);
-        printf("dumped %zu rows to %s\n", vp::natives_all().size(), argv[3]);
+        printf("dumped %zu rows to %s\n", lp::natives_all().size(), argv[3]);
         FreeLibrary(image);
         return 0;
     }
 
     int missing = 0;
     for (const Want& w : kWant) {
-        const bool known = vp::native_known(w.hash);
+        const bool known = lp::native_known(w.hash);
         if (!known) missing++;
         printf("  %s %-44s %#018llx\n", known ? "ok  " : "MISS", w.name, (unsigned long long)w.hash);
     }
@@ -95,7 +95,7 @@ int main(int argc, char** argv) {
     printf("handlers (rva):\n");
     for (const Want& w : kWant) {
         uintptr_t at = 0;
-        if (vp::native_address(w.hash, at) && at > g.base) {
+        if (lp::native_address(w.hash, at) && at > g.base) {
             printf("  %#010llx  %-44s rva %#llx\n", (unsigned long long)w.hash, w.name,
                    (unsigned long long)(at - g.base));
         }
@@ -105,12 +105,12 @@ int main(int argc, char** argv) {
     const uint8_t want[8] = {0x56, 0x57, 0x53, 0x48, 0x83, 0xec, 0x30, 0x83};
     uint8_t head[8] = {0};
     bool ok_prologue = false;
-    if (vp::native_known(0x6471F11FF69D8A77ull)) {
+    if (lp::native_known(0x6471F11FF69D8A77ull)) {
         // Recover the handler address through a scan of the same table.
         // (native_known only says the hash is bound; the address is what the
         // hook patches, so check the bytes through the public call.)
         uintptr_t at = 0;
-        if (vp::native_address(0x6471F11FF69D8A77ull, at) && vp::read_mem(at, head, 8)) {
+        if (lp::native_address(0x6471F11FF69D8A77ull, at) && lp::read_mem(at, head, 8)) {
             ok_prologue = memcmp(head, want, 8) == 0;
             printf("hook site %#llx: %02x %02x %02x %02x %02x %02x %02x %02x (%s)\n", (unsigned long long)at,
                    head[0], head[1], head[2], head[3], head[4], head[5], head[6], head[7],

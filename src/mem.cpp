@@ -1,10 +1,10 @@
-// vi-presence - Discord rich presence for the game, loaded as a mod by larp.
+// larp-presence - Discord rich presence for the game, loaded as a mod by larp.
 // GPL-3.0-or-later.  See NOTICE.md for the credits this mod carries.
 #include "mem.h"
 
 #include <windows.h>
 
-namespace vp {
+namespace lp {
 namespace {
 
 constexpr DWORD kReadable = PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READ |
@@ -79,4 +79,4 @@ bool read_mem(uintptr_t addr, void* out, size_t n) {
     return true;
 }
 
-}  // namespace vp
+}  // namespace lp

@@ -1,11 +1,11 @@
-// vi-presence - Discord rich presence for the game, loaded as a mod by larp.
+// larp-presence - Discord rich presence for the game, loaded as a mod by larp.
 // GPL-3.0-or-later.  See NOTICE.md for the credits this mod carries.
 #include "presence.h"
 
 #include <cstdio>
 #include <cstring>
 
-namespace vp {
+namespace lp {
 namespace {
 
 const char* kJason = "Jason";
@@ -268,4 +268,4 @@ std::string presence_json(const Presence& p) {
     return j;
 }
 
-}  // namespace vp
+}  // namespace lp

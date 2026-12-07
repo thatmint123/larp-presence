@@ -1,4 +1,4 @@
-# Installs (or removes) vi-presence into the larp / CNF Larp mods folder.
+# Installs (or removes) larp-presence into the larp / CNF Larp mods folder.
 #   install.cmd                      installs
 #   install.cmd -Uninstall           removes
 #   install.cmd -Target <mods dir>   installs somewhere specific
@@ -9,8 +9,8 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $PSCommandPath
-$dll = Join-Path $here "vi-presence.dll"
-$ini = Join-Path $here "presence.ini"
+$dll = Join-Path $here "larp-presence.dll"
+$ini = Join-Path $here "larp-presence.ini"
 $assets = Join-Path $here "assets"
 
 function Find-ModsFolders {
@@ -35,47 +35,72 @@ if (-not $Target) {
     $candidates = Find-ModsFolders
     if ($candidates.Count -eq 0) {
         Write-Host "No larp / CNF Larp folder found." -ForegroundColor Yellow
-        Write-Host "Copy vi-presence.dll and presence.ini into your launcher's mods folder by hand,"
+        Write-Host "Copy larp-presence.dll and larp-presence.ini into your launcher's mods folder by hand,"
         Write-Host "or run:  install.cmd -Target `"C:\path\to\mods`""
         exit 1
     }
     $Target = $candidates[0]
 }
 
+# Files of the project's first name, removed so two copies of the mod never load.
+$oldNames = @("vi-presence.dll", "vi-presence.log")
+
 if ($Uninstall) {
     if (-not (Test-Path $Target)) { Write-Host "Nothing at $Target"; exit 0 }
-    foreach ($name in @("vi-presence.dll", "vi-presence.log", "vi-presence-notice.txt")) {
+    foreach ($name in @("larp-presence.dll", "larp-presence.log") + $oldNames) {
         $path = Join-Path $Target $name
         if (Test-Path $path) { Remove-Item -LiteralPath $path -Force; Write-Host "removed $path" }
     }
-    $assetDir = Join-Path $Target "vi-presence-assets"
-    if (Test-Path $assetDir) { Remove-Item -LiteralPath $assetDir -Recurse -Force; Write-Host "removed $assetDir" }
-    $kept = Join-Path $Target "presence.ini"
-    if (Test-Path $kept) { Write-Host "kept $kept (delete it too for a clean removal)" }
+    foreach ($dir in @("larp-presence-assets", "vi-presence-assets")) {
+        $assetDir = Join-Path $Target $dir
+        if (Test-Path $assetDir) { Remove-Item -LiteralPath $assetDir -Recurse -Force; Write-Host "removed $assetDir" }
+    }
+    if (Test-Path (Join-Path $Target "larp-presence.ini")) {
+        Write-Host "kept larp-presence.ini (delete it too for a clean removal)"
+    }
     exit 0
 }
 
 if (-not (Test-Path $dll)) {
-    Write-Host "vi-presence.dll is not next to this script. Extract the whole zip first." -ForegroundColor Red
+    Write-Host "larp-presence.dll is not next to this script. Extract the whole zip first." -ForegroundColor Red
     exit 1
 }
 New-Item -ItemType Directory -Force $Target | Out-Null
-Copy-Item -LiteralPath $dll -Destination (Join-Path $Target "vi-presence.dll") -Force
-if ((Test-Path $ini) -and ($Force -or -not (Test-Path (Join-Path $Target "presence.ini")))) {
-    Copy-Item -LiteralPath $ini -Destination (Join-Path $Target "presence.ini") -Force
+Copy-Item -LiteralPath $dll -Destination (Join-Path $Target "larp-presence.dll") -Force
+
+$targetIni = Join-Path $Target "larp-presence.ini"
+if ($Force -or -not (Test-Path $targetIni)) {
+    $oldIni = Join-Path $Target "presence.ini"
+    if (-not $Force -and (Test-Path $oldIni)) {
+        Copy-Item -LiteralPath $oldIni -Destination $targetIni -Force
+        Write-Host "kept your settings: presence.ini -> larp-presence.ini"
+    } elseif (Test-Path $ini) {
+        Copy-Item -LiteralPath $ini -Destination $targetIni -Force
+    }
 }
 if (Test-Path $assets) {
-    $assetDir = Join-Path $Target "vi-presence-assets"
+    $assetDir = Join-Path $Target "larp-presence-assets"
     New-Item -ItemType Directory -Force $assetDir | Out-Null
     Copy-Item -Path (Join-Path $assets "*.png") -Destination $assetDir -Force
 }
 
+foreach ($name in $oldNames) {
+    $path = Join-Path $Target $name
+    if (Test-Path $path) {
+        try { Remove-Item -LiteralPath $path -Force -ErrorAction Stop; Write-Host "removed the old $name" }
+        catch { Write-Host "could not remove the old $name (close the game, then delete it)" -ForegroundColor Yellow }
+    }
+}
+$oldAssets = Join-Path $Target "vi-presence-assets"
+if (Test-Path $oldAssets) {
+    try { Remove-Item -LiteralPath $oldAssets -Recurse -Force -ErrorAction Stop; Write-Host "removed the old vi-presence-assets" }
+    catch { Write-Host "could not remove the old vi-presence-assets (close the game first)" -ForegroundColor Yellow }
+}
+
 Write-Host ""
-Write-Host "Installed vi-presence into:" -ForegroundColor Green
+Write-Host "Installed larp-presence into:" -ForegroundColor Green
 Write-Host "  $Target"
 Write-Host ""
-Write-Host "Next:"
-Write-Host "  1. Create a Discord application (discord.com/developers/applications), copy its"
-Write-Host "     Application ID into presence.ini (app_id = ...)."
-Write-Host "  2. Upload the PNGs from vi-presence-assets as Rich Presence Art Assets."
-Write-Host "  3. Start the game as usual. Everything that happens is in vi-presence.log."
+Write-Host "It works as installed. Everything that happens is in larp-presence.log."
+Write-Host "Optional: put your own Discord application id in larp-presence.ini (app_id), and"
+Write-Host "upload the PNGs from larp-presence-assets as Rich Presence Art Assets."

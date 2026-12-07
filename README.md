@@ -1,4 +1,4 @@
-# vi-presence — Discord rich presence for the game, on larp / CNF Larp
+# larp-presence — Discord rich presence for the game, on larp / CNF Larp
 
 A single DLL that larp loads as a mod. It reads the game's own state (who you are playing as,
 where you are, what you are doing, whether you are on a mission) and shows it on your Discord
@@ -43,7 +43,7 @@ reads state through the game's own script commands.
 
 ## Install
 
-1. Copy this folder's `vi-presence.dll` and `presence.ini` into the launcher's `mods` folder:
+1. Copy this folder's `larp-presence.dll` and `larp-presence.ini` into the launcher's `mods` folder:
 
    ```
    C:\Users\<you>\AppData\Local\CNF-Larp-Community\mods\
@@ -52,13 +52,13 @@ reads state through the game's own script commands.
    `install.cmd` does this for you (it looks for CNF Larp, then plain larp), and copies
    `assets\` next to the mod so you have the images for the Discord app.
 2. That is all: the presence works as installed, under the application id already in
-   `presence.ini`. See [Use your own Discord application](#use-your-own-discord-application-optional-2-minutes)
+   `larp-presence.ini`. See [Use your own Discord application](#use-your-own-discord-application-optional-2-minutes)
    if you want your own name and pictures on it.
 3. Start the game as usual (`series-s.cmd` / `series-x.cmd`). The log says what happened:
-   `mods\vi-presence.log`.
+   `mods\larp-presence.log`.
 
-To remove it, delete `vi-presence.dll`, `presence.ini`, `vi-presence.log` and the
-`vi-presence-assets` folder from `mods\` (or run `uninstall.cmd`).
+To remove it, delete `larp-presence.dll`, `larp-presence.ini`, `larp-presence.log` and the
+`larp-presence-assets` folder from `mods\` (or run `uninstall.cmd`).
 
 ## Other launchers and other mods
 
@@ -66,12 +66,12 @@ The mod needs two things from a launcher: it has to load a DLL into the process 
 game, and the title image has to be mapped with its PE headers (every VIctory-family layer maps
 it that way). Anything with a mods folder works:
 
-| Launcher | Put `vi-presence.dll` and `presence.ini` in |
+| Launcher | Put `larp-presence.dll` and `larp-presence.ini` in |
 |---|---|
 | larp / CNF Larp | `mods\` beside `larp.exe`, or `%LOCALAPPDATA%\larp\mods\` |
 | Darner | `%LOCALAPPDATA%\darner\mods\` |
 | VIctory and forks | `%LOCALAPPDATA%\victory\mods\` (`%LOCALAPPDATA%\revictory\mods\` for ReVictory) |
-| a loader that only takes `.asi` | rename the DLL to `vi-presence.asi` |
+| a loader that only takes `.asi` | rename the DLL to `larp-presence.asi` |
 
 It is written and tested against CNF Larp. The other launchers run the same title build the same
 way, so the reads should hold; the log says plainly when the title image or the command table
@@ -92,7 +92,7 @@ reports `already taken` and moves on.
 ## Use your own Discord application (optional, 2 minutes)
 
 Rich presence always belongs to a Discord application: that is where the name and the pictures
-come from. **One is already filled in** (`app_id` in `presence.ini`), so the mod works as soon as
+come from. **One is already filled in** (`app_id` in `larp-presence.ini`), so the mod works as soon as
 you install it — no account, no application, no setup. That application belongs to whoever built
 this release, so its name and icon are theirs, and its image assets may not be uploaded.
 
@@ -101,7 +101,7 @@ Everything below is only for putting the presence under **your** name and **your
 1. Open <https://discord.com/developers/applications> → **New Application**. Name it whatever
    you want your friends to see (e.g. `Leonida`), accept, create.
 2. On the **General Information** page copy the **Application ID** (18-19 digits).
-3. Paste it into `presence.ini`:
+3. Paste it into `larp-presence.ini`:
 
    ```ini
    app_id = 123456789012345678
@@ -122,7 +122,7 @@ Everything below is only for putting the presence under **your** name and **your
    | `cutscene` | cutscene.png | `switching` | switching.png |
 
    Images are optional: set `use_assets = 0` for text only. The names are configurable in
-   `presence.ini` (`asset_jason`, `asset_fishing`, ...) if you want different pictures.
+   `larp-presence.ini` (`asset_jason`, `asset_fishing`, ...) if you want different pictures.
 
 5. Restart the game. The timer counts from the moment you first enter the world, and does not
    restart when the line changes (see `timer` in the settings below).
@@ -147,14 +147,14 @@ Everything below is only for putting the presence under **your** name and **your
 
 Discord only makes **buttons** clickable: the character picture and the activity icon are
 images, with no link behind them. One button is on by default and opens this repository; set
-`button_url =` empty in `presence.ini` to remove it, or point it somewhere else.
+`button_url =` empty in `larp-presence.ini` to remove it, or point it somewhere else.
 
 Chapter detection is the one heuristic that depends on the game setting those flow flags; if it
 never sees one it simply leaves the chapter out (set `chapter_always = 1` to force `Chapter 1`).
 Everything else is read from a command whose name, handler and signature were verified against
 this build's own natives table (see `docs/VERIFICATION.md`).
 
-## Settings — `presence.ini`
+## Settings — `larp-presence.ini`
 
 Every key is optional; the file explains each one. The useful ones:
 
@@ -174,24 +174,24 @@ Every key is optional; the file explains each one. The useful ones:
 | `chapter_max` | `8` | how many chapters to probe |
 | `allow_direct_calls` | `0` | read the game without the script-thread hook; only if the hook cannot work on your setup |
 
-Two dev/test knobs: `VI_PRESENCE_PIPE` (name of the Discord IPC pipe to use) and
-`VI_PRESENCE_HOME` (folder for the config/log).
+Two dev/test knobs: `PRESENCE_PIPE` (name of the Discord IPC pipe to use) and
+`PRESENCE_HOME` (folder for the config/log).
 
 ## Troubleshooting
 
-Everything is in `mods\vi-presence.log`.
+Everything is in `mods\larp-presence.log`.
 
 | Log says | Meaning / fix |
 |---|---|
-| `config: no app_id yet` | `app_id` was blanked in `presence.ini`; set an id, or delete the line to use the built-in one |
+| `config: no app_id yet` | `app_id` was blanked in `larp-presence.ini`; set an id, or delete the line to use the built-in one |
 | `discord: not reachable` | the Discord desktop app is not running (or is starting); it reconnects on its own |
 | `discord: handshake error ... Invalid Client ID` | `app_id` is not a real application id |
 | `game: the title's image was not found` | the game has not started yet, or another launcher/binary is used |
 | `hook: unexpected bytes at ...` | the game build changed; the mod will not hook (see `allow_direct_calls`) |
 | `game: no native hashes found` | game build changed (the natives table moved) |
-| presence shows text but no picture | the asset names in `presence.ini` do not match the ones uploaded to Discord |
+| presence shows text but no picture | the asset names in `larp-presence.ini` do not match the ones uploaded to Discord |
 
-If the game crashes with the mod present, please attach `vi-presence.log`; set `debug = 1`
+If the game crashes with the mod present, please attach `larp-presence.log`; set `debug = 1`
 first to include the sampled state.
 
 ## How it works (short version)
@@ -212,9 +212,9 @@ Only a C++20 compiler for Windows x64 is needed (MinGW-w64; MSVC works with the 
 There are no libraries and no SDK to install.
 
 ```powershell
-tools\build.ps1      # builds dist\vi-presence.dll (g++ from PATH, or -Gxx <path>)
+tools\build.ps1      # builds dist\larp-presence.dll (g++ from PATH, or -Gxx <path>)
 tools\test.ps1       # offline checks: title scan, hook trampoline, places, presence, Discord IPC
-tools\package.ps1    # dist\vi-presence-<version>.zip, the release layout
+tools\package.ps1    # dist\larp-presence-<version>.zip, the release layout
 ```
 
 `tests\` holds those checks: they map the real `game_scarlett_master.exe`, run the mod's

@@ -1,6 +1,6 @@
 # Credits and notices
 
-vi-presence is GPL-3.0-or-later. It is a new, independent mod, but it stands on work by
+larp-presence is GPL-3.0-or-later. It is a new, independent mod, but it stands on work by
 others, and some of that work carries terms that travel with it. Those terms are reproduced
 here and apply to this mod as well.
 
@@ -88,5 +88,5 @@ the sources of the hash database used above.
 
 * Code: GPL-3.0-or-later (see `LICENSE`).
 * Image assets in `assets\` are drawn by `tools/gen_assets.py` for this mod (same licence).
-* The mod's embedded notice, returned by the `vi_presence_notice` export, repeats the worldsmith
+* The mod's embedded notice, returned by the `larp_presence_notice` export, repeats the worldsmith
   credit so that a copy of the DLL carries it too.

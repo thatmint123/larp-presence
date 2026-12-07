@@ -1,4 +1,4 @@
-﻿// vi-presence - Discord rich presence for the game, loaded as a mod by larp.
+﻿// larp-presence - Discord rich presence for the game, loaded as a mod by larp.
 // GPL-3.0-or-later.  See NOTICE.md for the credits this mod carries.
 //
 // The commands and their hashes are the ones this build exposes in its own
@@ -14,7 +14,7 @@
 #include <cstdio>
 #include <cstring>
 
-namespace vp {
+namespace lp {
 namespace {
 
 const uint64_t kN_PlayerPedId = 0x6471F11FF69D8A77ull;
@@ -310,4 +310,4 @@ bool state_snapshot(Snapshot& out) {
 
 void state_shutdown() {}
 
-}  // namespace vp
+}  // namespace lp

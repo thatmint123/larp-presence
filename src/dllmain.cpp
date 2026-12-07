@@ -1,4 +1,4 @@
-// vi-presence - Discord rich presence for the game, loaded as a mod by larp.
+// larp-presence - Discord rich presence for the game, loaded as a mod by larp.
 // GPL-3.0-or-later.  See NOTICE.md for the credits this mod carries.
 //
 // larp loads every DLL in its mods folder; the title runs in the same process,
@@ -16,9 +16,9 @@
 #include <ctime>
 #include <string>
 
-#define VP_VERSION "0.1.0"
+#define LP_VERSION "0.2.0"
 
-namespace vp {
+namespace lp {
 namespace {
 
 Config g_cfg;
@@ -34,7 +34,7 @@ int64_t g_session_start = 0;  // first moment in the world: the "played" clock
 
 bool ini_stamp(FILETIME& out) {
     WIN32_FILE_ATTRIBUTE_DATA data{};
-    if (!GetFileAttributesExW(join_path(home(), L"presence.ini").c_str(), GetFileExInfoStandard, &data)) return false;
+    if (!GetFileAttributesExW(join_path(home(), L"larp-presence.ini").c_str(), GetFileExInfoStandard, &data)) return false;
     out = data.ftLastWriteTime;
     return true;
 }
@@ -50,7 +50,7 @@ DWORD WINAPI worker(void*);
 
 void startup() {
     log_open(true);
-    logf("vi-presence %s", VP_VERSION);
+    logf("larp-presence %s", LP_VERSION);
     config_load(g_cfg);
     state_init(&g_cfg);
     logf("config: app_id=%s, update %d ms, show character=%d chapter=%d activity=%d location=%d",
@@ -59,7 +59,7 @@ void startup() {
     if (!g_cfg.enabled) logf("config: presence is off (enabled = 0)");
     if (g_cfg.app_id.empty()) {
         logf("config: no app_id yet.  Make a Discord application (Developer Portal), put its Application ID "
-             "in presence.ini and restart the game.  See README.md.");
+             "in larp-presence.ini and restart the game.  See README.md.");
     }
     g_thread = CreateThread(nullptr, 0, worker, nullptr, 0, nullptr);
 }
@@ -138,7 +138,7 @@ DWORD WINAPI worker(void*) {
             }
         }
 
-        // presence.ini can be edited while the game runs: pick it up within a
+        // larp-presence.ini can be edited while the game runs: pick it up within a
         // couple of seconds instead of asking for a restart.
         if (!g_last_config_check || now - g_last_config_check >= 2000) {
             g_last_config_check = now;
@@ -217,7 +217,7 @@ void shutdown() {
     g_discord.close();
 }
 
-}  // namespace vp
+}  // namespace lp
 
 namespace {
 
@@ -233,34 +233,35 @@ std::wstring dll_folder(HINSTANCE inst) {
 }  // namespace
 
 static const char kNotice[] =
-    "vi-presence, GPL-3.0-or-later. Methods, command names and calling shapes from worldsmith "
+    "larp-presence, GPL-3.0-or-later. Methods, command names and calling shapes from worldsmith "
     "by worldsmithh and the worldsmith contributors (GPL-3.0-or-later): "
     "https://github.com/worldsmithh/WorldSmithTrainerVI - credited in NOTICE.md. "
     "Command and area data from the community hash database by NotHGM (MIT); its notice is in "
     "NOTICE.md";
 
-extern "C" __declspec(dllexport) const char* vi_presence_notice() { return kNotice; }
+extern "C" __declspec(dllexport) const char* larp_presence_notice() { return kNotice; }
 
-extern "C" __declspec(dllexport) void vi_presence_stop() { vp::shutdown(); }
+extern "C" __declspec(dllexport) void larp_presence_stop() { lp::shutdown(); }
 
-extern "C" __declspec(dllexport) int vi_presence_version() { return 1; }
+extern "C" __declspec(dllexport) int larp_presence_version() { return 1; }
 
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
     if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(inst);
-        // VI_PRESENCE_HOME lets a test (or a unusual layout) keep the config and log elsewhere.
+        // PRESENCE_HOME lets a test (or a unusual layout) keep the config and log elsewhere.
         wchar_t alt[MAX_PATH];
-        const DWORD alt_len = GetEnvironmentVariableW(L"VI_PRESENCE_HOME", alt, MAX_PATH);
-        vp::set_home(alt_len > 0 && alt_len < MAX_PATH ? std::wstring(alt, alt_len) : dll_folder(inst));
-        vp::startup();
+        DWORD alt_len = GetEnvironmentVariableW(L"PRESENCE_HOME", alt, MAX_PATH);
+        if (alt_len == 0) alt_len = GetEnvironmentVariableW(L"VI_PRESENCE_HOME", alt, MAX_PATH);
+        lp::set_home(alt_len > 0 && alt_len < MAX_PATH ? std::wstring(alt, alt_len) : dll_folder(inst));
+        lp::startup();
     } else if (reason == DLL_PROCESS_DETACH) {
         if (reserved == nullptr) {
             // FreeLibrary: put the game's bytes back, then stop the worker.
-            vp::hook_remove();
-            vp::shutdown();
+            lp::hook_remove();
+            lp::shutdown();
         } else {
             // Process exit: the image may already be gone; leave it be.
-            vp::logf("vi-presence: process exit");
+            lp::logf("larp-presence: process exit");
         }
     }
     return TRUE;

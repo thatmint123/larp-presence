@@ -1,4 +1,4 @@
-// vi-presence - Discord rich presence for the game, loaded as a mod by larp.
+// larp-presence - Discord rich presence for the game, loaded as a mod by larp.
 // GPL-3.0-or-later.  See NOTICE.md for the credits this mod carries.
 //
 // Finding the title and calling its commands follows the method documented by
@@ -18,7 +18,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace vp {
+namespace lp {
 namespace {
 
 const uint64_t kPlayerPedId = 0x6471F11FF69D8A77ull;
@@ -389,7 +389,7 @@ bool native_call(uint64_t hash, const uint64_t* args, int argc, uint64_t* ret, i
     return true;
 }
 
-extern "C" void vi_presence_tick();
+extern "C" void larp_presence_tick();
 
 bool hook_install(const GameImage& g) {
     if (g_hook) return true;
@@ -441,7 +441,7 @@ bool hook_install_at(uintptr_t site, const uint8_t prologue[8]) {
     c.insert(c.end(), sub20, sub20 + 4);
     c.push_back(0x48);
     c.push_back(0xb8);
-    put64(c, (uint64_t)(uintptr_t)&vi_presence_tick);
+    put64(c, (uint64_t)(uintptr_t)&larp_presence_tick);
     const uint8_t call_rax[] = {0xff, 0xd0};
     c.insert(c.end(), call_rax, call_rax + 2);
     const uint8_t add20[] = {0x48, 0x83, 0xc4, 0x20};
@@ -511,11 +511,11 @@ void hook_remove() {
 
 bool hook_alive() { return g_hook; }
 
-}  // namespace vp
+}  // namespace lp
 
 // Called from the trampoline on the game's script thread.
-extern "C" void __cdecl vi_presence_tick() {
-    if (InterlockedCompareExchange(&vp::g_in_tick, 1, 0) != 0) return;
-    vp::state_on_game_thread();
-    InterlockedExchange(&vp::g_in_tick, 0);
+extern "C" void __cdecl larp_presence_tick() {
+    if (InterlockedCompareExchange(&lp::g_in_tick, 1, 0) != 0) return;
+    lp::state_on_game_thread();
+    InterlockedExchange(&lp::g_in_tick, 0);
 }

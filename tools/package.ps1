@@ -1,17 +1,17 @@
-# Assembles the release folder and zip from a built DLL.
+﻿# Assembles the release folder and zip from a built DLL.
 #   .\tools\package.ps1 [-Version 0.1.0]
-param([string]$Version = "0.1.0")
+param([string]$Version = "0.2.0")
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$dll = Join-Path $root "dist\vi-presence.dll"
+$dll = Join-Path $root "dist\larp-presence.dll"
 if (-not (Test-Path $dll)) { throw "build the DLL first (tools\build.ps1)" }
-$name = "vi-presence-$Version"
+$name = "larp-presence-$Version"
 $out = Join-Path $root "dist\$name"
 if (Test-Path $out) { Remove-Item -LiteralPath $out -Recurse -Force }
 New-Item -ItemType Directory -Force $out | Out-Null
 
 Copy-Item $dll $out
-Copy-Item (Join-Path $root "presence.ini") $out
+Copy-Item (Join-Path $root "larp-presence.ini") $out
 Copy-Item (Join-Path $root "README.md") $out
 Copy-Item (Join-Path $root "NOTICE.md") $out
 Copy-Item (Join-Path $root "LICENSE") $out

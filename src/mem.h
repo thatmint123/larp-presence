@@ -1,4 +1,4 @@
-// vi-presence - Discord rich presence for the game, loaded as a mod by larp.
+// larp-presence - Discord rich presence for the game, loaded as a mod by larp.
 // GPL-3.0-or-later.  See NOTICE.md for the credits this mod carries.
 #pragma once
 
@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <cstring>
 
-namespace vp {
+namespace lp {
 
 // Reads memory of this process only when every page of the range is committed
 // and readable.  Never faults on a bad address.

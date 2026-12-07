@@ -1,4 +1,4 @@
-﻿// vi-presence - Discord rich presence for the game, loaded as a mod by larp.
+﻿// larp-presence - Discord rich presence for the game, loaded as a mod by larp.
 // GPL-3.0-or-later.  See NOTICE.md for the credits this mod carries.
 #include "discord.h"
 
@@ -10,7 +10,7 @@
 #include <cstdlib>
 #include <cstring>
 
-namespace vp {
+namespace lp {
 namespace {
 
 constexpr int kOpHandshake = 0;
@@ -46,7 +46,9 @@ Discord::~Discord() { close(); }
 
 bool Discord::open_pipe() {
     // A test or an unusual setup can name the pipe; otherwise ask pipes 0..9.
-    if (const char* forced = getenv("VI_PRESENCE_PIPE")) {
+    const char* forced = getenv("PRESENCE_PIPE");
+    if (!forced || !*forced) forced = getenv("VI_PRESENCE_PIPE");
+    if (forced) {
         if (*forced) {
             wchar_t path[256];
             swprintf(path, 256, L"\\\\.\\pipe\\%hs", forced);
@@ -185,4 +187,4 @@ void Discord::pump() {
     }
 }
 
-}  // namespace vp
+}  // namespace lp

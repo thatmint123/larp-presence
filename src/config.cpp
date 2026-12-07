@@ -1,4 +1,4 @@
-// vi-presence - Discord rich presence for the game, loaded as a mod by larp.
+// larp-presence - Discord rich presence for the game, loaded as a mod by larp.
 // GPL-3.0-or-later.  See NOTICE.md for the credits this mod carries.
 #include "config.h"
 
@@ -8,7 +8,7 @@
 #include <cstring>
 #include <vector>
 
-namespace vp {
+namespace lp {
 namespace {
 
 bool yes(const std::string& v, bool fallback) {
@@ -29,7 +29,7 @@ int number(const std::string& v, int fallback) {
 }
 
 const char* kDefault =
-    "; vi-presence settings.  The file is read when the game starts; keep the DLL beside it.\r\n"
+    "; larp-presence settings.  The file is read when the game starts; keep the DLL beside it.\r\n"
     ";\r\n"
     "; app_id is a Discord Application ID.  One is filled in below so the presence works\r\n"
     "; out of the box; it is a public identifier, not a secret.  Replace it with your own\r\n"
@@ -87,19 +87,26 @@ const char* kDefault =
 }  // namespace
 
 bool config_write_default() {
-    return write_text_file(join_path(home(), L"presence.ini"), kDefault);
+    return write_text_file(join_path(home(), L"larp-presence.ini"), kDefault);
 }
 
 void config_load(Config& cfg) {
-    const std::wstring path = join_path(home(), L"presence.ini");
+    std::wstring path = join_path(home(), L"larp-presence.ini");
+    if (!file_exists(path)) {
+        const std::wstring older = join_path(home(), L"presence.ini");
+        if (file_exists(older)) {
+            logf("config: using the old presence.ini; rename it to larp-presence.ini when convenient");
+            path = older;
+        }
+    }
     std::string text = read_text_file(path);
     if (text.size() >= 3 && (unsigned char)text[0] == 0xEF && (unsigned char)text[1] == 0xBB &&
         (unsigned char)text[2] == 0xBF) {
         text.erase(0, 3);  // a Windows editor saved it with a byte order mark
     }
     if (text.empty()) {
-        if (config_write_default()) logf("config: wrote a default presence.ini");
-        else logf("config: could not write presence.ini");
+        if (config_write_default()) logf("config: wrote a default larp-presence.ini");
+        else logf("config: could not write larp-presence.ini");
         return;
     }
     size_t at = 0;
@@ -171,4 +178,4 @@ void config_load(Config& cfg) {
     if (cfg.chapter_max < 1 || cfg.chapter_max > 32) cfg.chapter_max = 8;
 }
 
-}  // namespace vp
+}  // namespace lp

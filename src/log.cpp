@@ -1,4 +1,4 @@
-﻿// vi-presence - Discord rich presence for the game, loaded as a mod by larp.
+﻿// larp-presence - Discord rich presence for the game, loaded as a mod by larp.
 // GPL-3.0-or-later.  See NOTICE.md for the credits this mod carries.
 #include "log.h"
 
@@ -6,7 +6,7 @@
 #include <cstdio>
 #include <cstring>
 
-namespace vp {
+namespace lp {
 namespace {
 
 std::wstring g_home;
@@ -37,7 +37,7 @@ const std::wstring& home() { return g_home; }
 void log_open(bool enabled) {
     g_log_on = enabled;
     if (!enabled) return;
-    std::wstring path = join_path(g_home, L"vi-presence.log");
+    std::wstring path = join_path(g_home, L"larp-presence.log");
     g_log = CreateFileW(path.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
                         OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (g_log == INVALID_HANDLE_VALUE) return;
@@ -46,7 +46,7 @@ void log_open(bool enabled) {
         SetFilePointer(g_log, 0, nullptr, FILE_BEGIN);
         SetEndOfFile(g_log);
     }
-    const char* banner = "---- vi-presence ----";
+    const char* banner = "---- larp-presence ----";
     DWORD wrote = 0;
     WriteFile(g_log, banner, (DWORD)strlen(banner), &wrote, nullptr);
     WriteFile(g_log, "\r\n", 2, &wrote, nullptr);
@@ -165,4 +165,4 @@ std::wstring join_path(const std::wstring& dir, const wchar_t* name) {
     return out;
 }
 
-}  // namespace vp
+}  // namespace lp

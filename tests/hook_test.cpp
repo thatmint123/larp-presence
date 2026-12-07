@@ -23,10 +23,10 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS* info) {
 
 int main() {
     SetUnhandledExceptionFilter(on_crash);
-    vp::log_open(false);
-    vp::Config cfg;
+    lp::log_open(false);
+    lp::Config cfg;
     cfg.app_id = "";
-    vp::state_init(&cfg);
+    lp::state_init(&cfg);
 
     // An executable page for the fake handler and its counter.
     uint8_t* page = (uint8_t*)VirtualAlloc(nullptr, 0x1000, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
@@ -50,7 +50,7 @@ int main() {
     std::memcpy(site + 9, &disp, 4);
 
     uint8_t prologue[8] = {0x56, 0x57, 0x53, 0x48, 0x83, 0xec, 0x30, 0x83};
-    if (!vp::hook_install_at((uintptr_t)site, prologue)) {
+    if (!lp::hook_install_at((uintptr_t)site, prologue)) {
         printf("hook_test: hook_install_at refused\n");
         return 1;
     }
@@ -63,11 +63,11 @@ int main() {
 
     printf("calls survived: counter=%u (expected 1000)\n", *counter);
 
-    vp::Snapshot snap;
-    const bool valid = vp::state_snapshot(snap);
+    lp::Snapshot snap;
+    const bool valid = lp::state_snapshot(snap);
     printf("tick ran on the game thread: seq=%llu valid=%d\n", (unsigned long long)snap.seq, (int)valid);
 
-    vp::hook_remove();
+    lp::hook_remove();
     fn();
     printf("after the hook is removed: counter=%u (expected 1001)\n", *counter);
 

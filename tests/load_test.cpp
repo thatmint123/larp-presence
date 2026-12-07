@@ -1,12 +1,12 @@
 // Loads the built DLL the way larp's mod loader does and unloads it again.
-//   load_test.exe <path to vi-presence.dll>
+//   load_test.exe <path to larp-presence.dll>
 #include <windows.h>
 
 #include <cstdio>
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        printf("usage: load_test.exe <vi-presence.dll>\n");
+        printf("usage: load_test.exe <larp-presence.dll>\n");
         return 2;
     }
     wchar_t path[MAX_PATH];
