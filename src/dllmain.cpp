@@ -96,7 +96,9 @@ void publish(const Snapshot& s) {
 
     ensure_connected();
     if (!g_discord.connected()) return;
-    if (g_discord.set_activity(presence_json(p))) {
+    const std::string json = presence_json(p);
+    if (g_cfg.debug) logf("presence json: %s", json.c_str());
+    if (g_discord.set_activity(json)) {
         if (changed || g_cfg.debug) {
             logf("presence: %s | %s", p.details.c_str(), p.state.c_str());
         }

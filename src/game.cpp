@@ -28,11 +28,14 @@ const uint64_t kPlayerPedId = 0x6471F11FF69D8A77ull;
 // ones nobody hooks (per-frame timers) and leave PLAYER_PED_ID for the mods
 // that need it (worldsmith hooks exactly that one).
 const uint64_t kHookCandidates[] = {
-    0xEB31C3C7A18DFDD6ull,  // GET_FRAME_TIME   (per frame, scripts only read it)
-    0x3D4E6E6637D30DF7ull,  // GET_CLOCK_HOURS
-    0x7736AFC7CCE82124ull,  // IS_PED_DEAD_OR_DYING
-    0x6C660BB25792A0F9ull,  // GET_ENTITY_COORDS
-    0x5ACC207E04945AEFull,  // GET_ENTITY_SPEED
+    // Only handlers whose first bytes are the standard prologue can take this
+    // trampoline (256 of 6,820 on this build).  These are per-frame camera and
+    // player queries, so the tick gets called often; trainers hook none of them.
+    0xA7D6A859FDAD2D4Aull,  // GET_GAMEPLAY_CAM_ROT        (every frame)
+    0xDAB18776640694A8ull,  // GET_CAM_ROT                 (every frame)
+    0x13D4BE90ACAD1FDAull,  // GET_FINAL_RENDERED_CAM_COORD
+    0x2DFE46C8D8A0DAA1ull,  // PLAYER::GET_PLAYER_PED
+    0x650F4A03C4C6F56Cull,  // GET_CURRENT_PED_WEAPON_ENTITY_INDEX
     0x6471F11FF69D8A77ull,  // PLAYER_PED_ID  (last: trainers hook this one)
 };
 
@@ -396,7 +399,8 @@ bool hook_install(const GameImage& g) {
         uint8_t head[8];
         if (!read_mem(it->second, head, sizeof(head)) || std::memcmp(head, kPrologue, sizeof(kPrologue)) != 0) {
             // another mod got there first (or this build's handler differs)
-            logf("hook: command %016llx is already taken; trying the next", (unsigned long long)hash);
+            logf("hook: command %016llx cannot take the hook (different prologue or another mod); trying the next",
+                 (unsigned long long)hash);
             continue;
         }
         if (hook_install_at(it->second, kPrologue)) {
